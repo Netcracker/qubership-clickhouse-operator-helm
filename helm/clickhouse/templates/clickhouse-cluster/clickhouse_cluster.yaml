@@ -49,7 +49,6 @@ spec:
 {{ toYaml .Values.clickhouseCluster.configuration.settings | indent 6 }}
 {{- end }}
   {{- if .Values.tls.enabled }}
-      enable_ssl: true
       openSSL/server/certificateFile: "/etc/clickhouse-server/certs/tls.crt"
       openSSL/server/privateKeyFile: "/etc/clickhouse-server/certs/tls.key"
       https_port: "8443"
