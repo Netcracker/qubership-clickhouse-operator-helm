@@ -39,3 +39,6 @@ docker-push:
 
 clean:
 	rm -rf build/_output
+
+test:
+	go test -v ./...

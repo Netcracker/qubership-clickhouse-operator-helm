@@ -3,10 +3,9 @@
 ClickHouse Operator providing ClickHouse as a service on Kubernetes and OpenShift.
 Monorepo with Helm charts, Go microservices, and integration tests.
 
-
 ## Repository Layout
 
-Monorepo with Go services using per-service `go.mod` files.
+Monorepo structure:
 
 - `services/site-manager` — Backup scheduler + HTTP server; gocron and K8s controller-runtime.
 - `services/backup-orchestrator` — CLI for backup/restore/delete ops; flag-based actions.
@@ -17,36 +16,52 @@ Monorepo with Go services using per-service `go.mod` files.
 - `services/pvc-cleanup` — Persistent volume cleanup utility.
 - `helm/clickhouse/` — Main Helm chart; includes CRDs, operator deployment, cluster configs, hooks.
 - `helm/clickhouse-services/` — Supplementary services chart.
-- `integration-tests/` — Python/Robot Framework test suite.
-- `docker-transfer/` — Docker image context.
-- `243/`, `258/`, `269/` — Docker image contexts.
+- `integration-tests/` — Python/Robot Framework test suite and Docker image context.
+- `docker-transfer/`, `243/`, `258/`, `269/` — Docker image contexts.
 - `docs/` — User-facing documentation.
 - `agent-packages/` — Agent automation packages.
 
 ## Service Code Organization
 
 Each service under `services/<name>/` has:
-- `Makefile` — Targets: `deps`, `fmt`, `compile`, `docker-build`, `docker-push`, `clean`. See Docker Image Push Rules before using image-related targets.
-- `go.mod`, `go.sum` — Check `go.mod` for the Go version and dependencies required by each service
-- `cmd/main.go` or `adapter/main.go` — Entry point.
+- `Makefile` — Key targets:
+  - `make deps` — Run `go mod tidy`
+  - `make fmt` — Run `gofmt -l -s -w .`
+  - `make compile` — Build binary to `build/_output/bin/`
+  - `make docker-build` — Build Docker image (TAG_ENV=local by default)
+  - `make docker-push` — **Pushes Docker image to registry**
+  - `make clean` — Remove `build/_output/`
+  - `make local` — Run fmt, deps, compile, docker-build
+  - `make sandbox-build` — Run deps and docker-build
+  - `make all` — **Run sandbox-build then docker-push (pushes image)**
+  - `make update` — Run `go get -u ./...`
+  - Do not run `make all` or `make docker-push` without explicit user permission.
+- `go.mod`, `go.sum` — See `go.mod` for each service's Go version and dependencies.
+- `cmd/main.go` or `adapter/main.go` — Entry point. (`dbaas-adapter` uses `adapter/main.go`; other services use `cmd/main.go`)
 
 Common dependencies: `go.uber.org/zap` (logging), `k8s.io/client-go`, `sigs.k8s.io/controller-runtime`.
 
-**Note:** `dbaas-adapter` uses `adapter/main.go`; compile builds from `./adapter`.
-
 ## Helm Chart Organization
 
-Both charts follow standard Helm structure:
+### ClickHouse Chart (`helm/clickhouse/`)
 
+Standard Helm structure:
 - `Chart.yaml` — Chart metadata and versions.
 - `values.yaml` — Default parameters; must have sensible defaults for all new keys.
+- `values.schema.json` — JSON schema for values validation; must be updated when new keys are added.
 - `templates/` — Kubernetes manifests rendered from values.
   - `_helpers.tpl` — Shared template functions for labels, annotations, security contexts.
-- `crds/` — Contains the ClickHouseInstallation CRD.
-  - `crd.yaml` — CRD vendored from upstream Altinity and updated alongside operator version upgrades.
-- `monitoring/` — Pre-built Grafana dashboards included in the ClickHouse chart.
-  - `clickhouse_grafana_dashboard.json` — General ClickHouse metrics dashboard.
-  - `clickhouse_performance_grafana_dashboard.json` — Performance metrics dashboard.
+- `crds/` — ClickHouseInstallation CRD. File: `crd.yaml` (vendored from upstream Altinity; update only with operator version upgrades).
+- `monitoring/` — Pre-built Grafana dashboards: `clickhouse_grafana_dashboard.json`, `clickhouse_performance_grafana_dashboard.json`.
+
+### Services Chart (`helm/clickhouse-services/`)
+
+Standard Helm structure:
+- `Chart.yaml` — Chart metadata and versions.
+- `values.yaml` — Default parameters; must have sensible defaults for all new keys.
+- `values.schema.json` — JSON schema for values validation; must be updated when new keys are added.
+- `templates/` — Kubernetes manifests rendered from values.
+  - `_helpers.tpl` — Shared template functions for labels, annotations, security contexts.
 
 ## Build Triggers and Pass Conditions
 
@@ -70,16 +85,23 @@ Pass: Exit 0; binary in `build/_output/bin/`. `make fmt` runs `gofmt -l -s -w .`
 
 ### Services with Tests
 
-For services that have `*_test.go` files:
+Services with unit tests:
+- `services/dbaas-adapter` — Tests in `adapter/basic/` and `adapter/declarative/`; run via `make test`.
+- `services/site-manager` — Tests in `pkg/scheduler/`; run via `make test`.
 
 ```sh
-cd services/<service-name>
-go test ./...
+cd services/dbaas-adapter
+make test
+```
+
+Or for site-manager:
+
+```sh
+cd services/site-manager
+make test
 ```
 
 Pass: All tests pass; exit 0.
-
-**Note:** Site-manager, backup-orchestrator, and other services have test files but no test target defined. Run `go test ./...` for each service with tests.
 
 ### Helm Charts (`helm/clickhouse/**`, `helm/clickhouse-services/**`)
 
@@ -116,7 +138,7 @@ Applies to:
 
 ### Docker Image Push Rules
 
-Never run `make all`, `make docker-push`, or push to any registry unless the user explicitly asks. Confirm destination registry and tag first; then ask permission before pushing.
+Never run `make all`, `make docker-push`, or push to any registry unless the user explicitly asks. All services and images are registered in [`.github/build-config.cfg`](.github/build-config.cfg); do not add new image contexts without updating this file. Confirm destination registry and tag first; then ask permission before pushing.
 
 ## Key Architecture and Development Patterns
 
@@ -152,11 +174,18 @@ Automated workflows under `.github/workflows/`:
 ## Commit Message Format
 
 ```
-<type>: <ticket-number> <message>
+<type>: [<ticket-number>] <message>
 
 - <change 1>
 - <change 2>
 ```
 
 Types: `fix`, `feat`, `chore`, `chore(deps)`, `refactor`, `docs`, `build`, `config`.
-Always include ticket number and ask user to confirm before committing.
+
+Examples:
+- `fix: [CPCAP-9012] resolve backup lock contention`
+- `chore(deps): [CPCAP-9012] bump kubernetes dependencies to v0.35.1`
+- `docs: [CPCAP-9012] update AGENTS.md`
+
+**Always ask the user for the ticket number before creating any commit.** Never infer or guess the ticket.
+Confirm the ticket number with the user, then proceed.
