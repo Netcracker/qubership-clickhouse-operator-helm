@@ -1,11 +1,8 @@
 # AGENTS.md
 
 ClickHouse Operator providing ClickHouse as a service on Kubernetes and OpenShift.
-Monorepo with Helm charts, Go microservices, and integration tests.
 
 ## Repository Layout
-
-Monorepo structure:
 
 - `services/site-manager` — Backup scheduler + HTTP server; gocron and K8s controller-runtime.
 - `services/backup-orchestrator` — CLI for backup/restore/delete ops; flag-based actions.
