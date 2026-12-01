@@ -102,12 +102,12 @@ Applies to:
 - `helm/clickhouse/`
 - `helm/clickhouse-services/`
 
-#### Helm Values
+#### Helm Values (`helm/clickhouse/values.yaml`, `helm/clickhouse-services/values.yaml`)
 
 - Every new parameter MUST have a default; never break existing values files.
 - Never rename or remove keys; breaking changes require explicit user approval and ticket.
 - Document any migration path for users.
-- Use deprecation aliases when deprecating old keys; test both old and new keys work during transition.
+- When deprecating a key: keep the old key functional, add the new key alongside, and document the transition. Document both keys in values.yaml with comments explaining the deprecation path.
 
 ### ClickHouseInstallation CRD (`helm/clickhouse/crds/crd.yaml`)
 
