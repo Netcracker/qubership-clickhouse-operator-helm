@@ -589,7 +589,6 @@ clickhouseCluster:
   # Mandatory: no
   configuration:
 #    settings:
-#      enable_ssl: true
 #      openSSL/server/certificateFile: "/etc/clickhouse-server/certs/tls.crt"
 #      openSSL/server/privateKeyFile: "/etc/clickhouse-server/certs/tls.key"
 #      https_port: "8443"
