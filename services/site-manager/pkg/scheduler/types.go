@@ -58,7 +58,7 @@ func (info BackupInfo) isActiveRegion() bool {
 }
 
 func (info BackupInfo) String() string {
-	return fmt.Sprintf("Id=%s, Failed=%s, Valid=%s, CustomVars=%s", info.Id, info.Failed, info.Valid, info.CustomVars)
+	return fmt.Sprintf("Id=%s, Failed=%t, Valid=%t, CustomVars=%v", info.Id, info.Failed, info.Valid, info.CustomVars)
 }
 
 type RestoreInfo struct {
