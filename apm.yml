@@ -2,7 +2,8 @@ name: qubership-clickhouse-operator-helm
 version: 1.0.0
 description: APM project for clickhouse operator
 dependencies:
-  apm: []
+  apm:
+  - Netcracker/platform-ci-toolkit/agent-packages/openspec
   mcp: []
 includes: auto
 scripts: {}
