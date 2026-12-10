@@ -1,7 +1,7 @@
 github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1Xbatp0=
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
-github.com/Netcracker/qubership-credential-manager v0.0.15 h1:xIzjQKgOL01byDvGvuL4cbOvCFkgIminFkA1qatSNA8=
-github.com/Netcracker/qubership-credential-manager v0.0.15/go.mod h1:pBRiLraR6nM/bq3Ywfd3vMON6Ne11GHrPXkC57gp93M=
+github.com/Netcracker/qubership-credential-manager v0.0.20 h1:kMq7eNH7rT2oMQd9W8l9qiJPEQ4G45CjHWBU1G10/mk=
+github.com/Netcracker/qubership-credential-manager v0.0.20/go.mod h1:G+eF4rq49lwvc4pJZP40LK+o0D4QUyT03Gnhr3+cOYU=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=

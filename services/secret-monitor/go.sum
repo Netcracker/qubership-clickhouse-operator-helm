@@ -1,7 +1,7 @@
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
-github.com/Netcracker/qubership-credential-manager v0.0.15 h1:xIzjQKgOL01byDvGvuL4cbOvCFkgIminFkA1qatSNA8=
-github.com/Netcracker/qubership-credential-manager v0.0.15/go.mod h1:pBRiLraR6nM/bq3Ywfd3vMON6Ne11GHrPXkC57gp93M=
+github.com/Netcracker/qubership-credential-manager v0.0.20 h1:kMq7eNH7rT2oMQd9W8l9qiJPEQ4G45CjHWBU1G10/mk=
+github.com/Netcracker/qubership-credential-manager v0.0.20/go.mod h1:G+eF4rq49lwvc4pJZP40LK+o0D4QUyT03Gnhr3+cOYU=
 github.com/altinity/clickhouse-operator v0.0.0-20260604165232-866e19f7820f h1:TK3bmbj4nOruNhxi/EeSx0BYMmyzbdL0HAwo/KPJW18=
 github.com/altinity/clickhouse-operator v0.0.0-20260604165232-866e19f7820f/go.mod h1:zKOlqy28mTGsssUKyii2jx55rBblNDILzltWT7XLim8=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=

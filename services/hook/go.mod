@@ -3,7 +3,7 @@ module github.com/Netcracker/qubership-clickhouse-operator-helm/hook
 go 1.27.5
 
 require (
-	github.com/Netcracker/qubership-credential-manager v0.0.15
+	github.com/Netcracker/qubership-credential-manager v0.0.20
 	go.uber.org/zap v1.28.0
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3

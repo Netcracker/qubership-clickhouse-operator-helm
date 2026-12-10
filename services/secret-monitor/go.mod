@@ -3,7 +3,7 @@ module github.com/Netcracker/qubership-clickhouse-operator-helm/secret-monitor
 go 1.27.5
 
 require (
-	github.com/Netcracker/qubership-credential-manager v0.0.15
+	github.com/Netcracker/qubership-credential-manager v0.0.20
 	github.com/altinity/clickhouse-operator v0.0.0-20260604165232-866e19f7820f
 	go.uber.org/zap v1.28.0
 	k8s.io/api v0.37.3
