@@ -58,7 +58,7 @@
 
         "image": {
           "type": "string",
-          "default": "altinity/clickhouse-operator:0.27.4"
+          "default": "altinity/clickhouse-operator:0.28.1"
         },
 
         "resources": {
@@ -76,7 +76,7 @@
 
         "metricsExporterImage": {
           "type": "string",
-          "default": "altinity/metrics-exporter:0.27.4"
+          "default": "altinity/metrics-exporter:0.28.1"
         },
 
         "metricsExporterPort": {
@@ -595,7 +595,7 @@
 
         "image": {
           "type": "string",
-          "default": "altinity/clickhouse-backup:2.8.1"
+          "default": "altinity/clickhouse-backup:2.8.3"
         },
 
         "timeout": {
