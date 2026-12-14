@@ -52,7 +52,7 @@ clickhouseOperator:
   # Type: string
   # Mandatory: yes
   #
-  image: altinity/clickhouse-operator:0.28.1
+  image: altinity/clickhouse-operator:0.28.0
   ## The resources describes the compute resource requests and limits for single Pod(operator).
   ## Ref: https://kubernetes.io/docs/user-guide/compute-resources/
   # Type: object
@@ -115,7 +115,7 @@ clickhouseOperator:
   # Type: string
   # Mandatory: yes
   #
-  metricsExporterImage: altinity/metrics-exporter:0.28.1
+  metricsExporterImage: altinity/metrics-exporter:0.28.0
 
   ## Port for metric-exporter service
   # Type: integer
@@ -297,6 +297,28 @@ clickhouseOperator:
     # Mandatory: no
     #
     loglevel: warning
+
+  ## Independent logging configuration (0.28.0+)
+  ## Allows separate verbosity control for operator and metrics exporter
+  # Type: object
+  # Mandatory: no
+  #
+  loggingConfig:
+    ## Operator logging verbosity (0-10)
+    ## 0=least verbose, 10=most verbose
+    ## Default: 1
+    # Type: integer
+    # Mandatory: no
+    #
+    operatorLogVerbosity: 1
+
+    ## Metrics exporter logging verbosity (0-10)
+    ## 0=least verbose, 10=most verbose
+    ## Default: 1
+    # Type: integer
+    # Mandatory: no
+    #
+    metricsLogVerbosity: 0
 
   ## Allow to disable deploy role and rolebinding
   # Type: object
