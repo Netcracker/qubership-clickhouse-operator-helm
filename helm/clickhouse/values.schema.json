@@ -58,7 +58,7 @@
 
         "image": {
           "type": "string",
-          "default": "altinity/clickhouse-operator:0.28.1"
+          "default": "altinity/clickhouse-operator:0.28.0"
         },
 
         "resources": {
@@ -76,7 +76,7 @@
 
         "metricsExporterImage": {
           "type": "string",
-          "default": "altinity/metrics-exporter:0.28.1"
+          "default": "altinity/metrics-exporter:0.28.0"
         },
 
         "metricsExporterPort": {
@@ -212,6 +212,24 @@
             "loglevel": {
               "type": "string",
               "default": "warning"
+            }
+
+          }
+        },
+
+        "loggingConfig": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+
+            "operatorLogVerbosity": {
+              "type": "integer",
+              "default": 1
+            },
+
+            "metricsLogVerbosity": {
+              "type": "integer",
+              "default": 0
             }
 
           }
