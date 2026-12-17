@@ -30,7 +30,7 @@ func (backup *Backup) PerformIncrementalBackup() error {
 	if utils.IsTlsEnabled() {
 		protocol = "https"
 	}
-	backupClient := &client.HttpBackupClient{Host: "localhost", Port: "8080", HttpClient: backup.Helper.HttpClient, Protocol: protocol}
+	backupClient := &client.HttpBackupClient{Host: "localhost", Port: utils.GetPort(), HttpClient: backup.Helper.HttpClient, Protocol: protocol}
 
 	backup.Log.Info("incremental command invoked, processing")
 
