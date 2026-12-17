@@ -85,6 +85,9 @@ spec:
             - name: s3-credentials
               mountPath: /var/run/secrets/clickhouse/s3-credentials
               readOnly: true
+            - name: ch-credentials
+              mountPath: /var/run/secrets/clickhouse/ch-credentials
+              readOnly: true
 {{- if and .Values.tls.enabled }}
             - name: {{ include "clickhouse.certServicesSecret" . }}
               mountPath: {{ default "/tls/" }}
@@ -147,6 +150,10 @@ spec:
                 path: S3_KEY_ID
               - key: secretAccessKey
                 path: S3_KEY_SECRET
+            defaultMode: 420
+        - name: ch-credentials
+          secret:
+            secretName: {{ .Values.backupDaemon.chCredentialsSecretName | default "clickhouse-operator-credentials" }}
             defaultMode: 420
       {{- if and .Values.tls .Values.tls.enabled }}
         - name: {{ include "clickhouse.certServicesSecret" . }}
