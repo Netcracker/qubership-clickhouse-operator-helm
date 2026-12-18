@@ -66,16 +66,17 @@ spec:
     users:
 {{- $adminPassword := include "clickhouse.adminPassword" . }}
 {{- range $userName, $userSpec := .Values.clickhouseCluster.users }}
-  {{- range $specName, $specValue := $userSpec }}
-      {{- if and (eq $specName "password") (eq $userName "clickhouse") }}
-      {{ $userName }}/password_sha256_hex: {{ $adminPassword | sha256sum | quote -}}
-      {{ else if eq $specName "password" }}
-      {{ $userName }}/password_sha256_hex: {{ $specValue | sha256sum | quote -}}
-      {{ else }}
-      {{ $userName }}/{{ $specName }}: {{ $specValue -}}
-      {{ end -}}
-  {{ end }}
-{{ end }}
+      {{ $userName }}/password:
+        valueFrom:
+          secretKeyRef:
+            name: {{ $userName }}-credentials
+            key: password
+{{- range $specName, $specValue := $userSpec }}
+{{- if ne $specName "password" }}
+      {{ $userName }}/{{ $specName }}: {{ $specValue | toYaml | trim }}
+{{- end }}
+{{- end }}
+{{- end }}
 {{- if .Values.dbaas.install }}
       {{ .Values.dbaas.clickhouse.username }}/password_sha256_hex: {{ .Values.dbaas.clickhouse.password | sha256sum | quote }}
       {{ .Values.dbaas.clickhouse.username }}/access_management: 1

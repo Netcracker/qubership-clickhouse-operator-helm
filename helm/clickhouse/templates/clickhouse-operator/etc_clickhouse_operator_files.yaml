@@ -236,10 +236,13 @@ data:
     logger:
       logtostderr: "true"
       alsologtostderr: "false"
-      v: "1"
+      v: "{{ .Values.clickhouseOperator.loggingConfig.operatorLogVerbosity | default 1 }}"
       stderrthreshold: ""
       vmodule: ""
       log_backtrace_at: ""
+    metrics:
+      log:
+        verbosity: {{ .Values.clickhouseOperator.loggingConfig.metricsLogVerbosity | default 0 }}
     
     
     ###############################################
@@ -362,10 +365,11 @@ data:
 
     logtostderr: "{{ .Values.clickhouseOperator.logParams.logtostderr }}"
     alsologtostderr: "{{ .Values.clickhouseOperator.logParams.alsologtostderr }}"
-    v: "1"
+    v: "{{ .Values.clickhouseOperator.loggingConfig.operatorLogVerbosity | default 1 }}"
     stderrthreshold: ""
     vmodule: ""
     log_backtrace_at: ""
+    metricsLogVerbosity: {{ .Values.clickhouseOperator.loggingConfig.metricsLogVerbosity | default 0 }}
 
     ################################################
     ##

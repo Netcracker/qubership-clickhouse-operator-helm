@@ -1,6 +1,6 @@
 module github.com/Netcracker/qubership-clickhouse-backup-sidecar
 
-go 1.27.1
+go 1.27.5
 
 require go.uber.org/zap v1.28.0
 
