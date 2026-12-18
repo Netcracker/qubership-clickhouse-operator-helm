@@ -107,6 +107,9 @@ func (client *HttpBackupClient) EvictBackups(backup, backupType string) (string,
 	if err != nil {
 		return "", false
 	}
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		return fmt.Sprintf("status code %d", res.StatusCode), false
+	}
 	var evictInfo string
 	dec := json.NewDecoder(bytes.NewReader(body))
 	dec.Decode(&evictInfo)
