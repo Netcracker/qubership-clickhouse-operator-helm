@@ -6,9 +6,9 @@ require (
 	github.com/Netcracker/qubership-credential-manager v0.0.20
 	github.com/altinity/clickhouse-operator v0.0.0-20260604165232-866e19f7820f
 	go.uber.org/zap v1.28.0
-	k8s.io/api v0.37.3
-	k8s.io/apimachinery v0.37.3
-	k8s.io/client-go v0.37.3
+	k8s.io/api v0.37.4
+	k8s.io/apimachinery v0.37.4
+	k8s.io/client-go v0.37.4
 )
 
 replace github.com/imdario/mergo => github.com/sunsingerus/mergo v0.0.0-20230507185449-fc6fffa94450
