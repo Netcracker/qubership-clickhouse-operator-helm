@@ -66,8 +66,10 @@ spec:
     users:
 {{- $adminPassword := include "clickhouse.adminPassword" . }}
 {{- range $userName, $userSpec := .Values.clickhouseCluster.users }}
+{{- /* hotReload makes the operator mount the password into users.d as a file instead of exposing it as an env var. */}}
       {{ $userName }}/password:
         valueFrom:
+          hotReload: true
           secretKeyRef:
             name: {{ $userName }}-credentials
             key: password
