@@ -8,6 +8,13 @@ metadata:
     app: {{ .Values.clickhouseOperator.name }}
 spec:
   replicas: 1
+  # Stop the old operator pod before the new one starts, so two operator versions never reconcile the same CHI at once.
+  # Not "type: Recreate": server-side apply keeps the defaulted rollingUpdate field, and the API server rejects the upgrade.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: {{ .Values.clickhouseOperator.name }}
