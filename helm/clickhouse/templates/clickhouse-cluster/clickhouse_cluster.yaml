@@ -133,18 +133,19 @@ spec:
   templates:
     serviceTemplates:
       - name: chi-service-template
-        spec: 
+        spec:
+{{- /* The TLS ports are always present, so enabling TLS does not change the ports of this service. The routes
+switch to 8443 in the same sync, but the operator updates this service only after it restarts the first host.
+Without TLS, nothing listens on these ports. */}}
           ports:
             - name: http
               port: 8123
             - name: tcp
               port: 9000
-{{- if .Values.tls.enabled }}
             - name: https
               port: 8443
             - name: tcp-secure
               port: 9440
-{{- end }}
           type: ClusterIP
       - name: replica-service-template
         spec:
