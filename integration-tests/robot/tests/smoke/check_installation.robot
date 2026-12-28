@@ -10,11 +10,7 @@ Suite Setup         Load Clickhouse Secrets
 Check Status Of Pods
     [Tags]  smoke  clickhouse
     @{list_pods}=  Get Pods  ${NAMESPACE}
-    FOR  ${pod}  IN  @{list_pods}
-       ${state}=  Run Keyword And Return Status  Should Be Equal As Strings  ${pod.status.phase}  Running
-       Should Be True  ${state}
-       ...  Error! Following pod ${pod.metadata.name} has Failed status!
-    END
+    Check Status Of Pods  @{list_pods}
 
 Check CRUD Operations
     [Tags]  smoke  clickhouse
