@@ -154,9 +154,11 @@ Check Status Of Pods
     [Arguments]  ${list_pods}
     FOR  ${pod}  IN  @{list_pods}
         ${phase}=  Convert To String  ${pod.status.phase}
-        Should Contain  ${ALLOWED_POD_PHASES}  ${phase}
-        ...  msg=Error! Following pod ${pod.metadata.name} has invalid status: ${phase}
+        ${state}=  Run Keyword And Return Status  Should Contain  ${ALLOWED_POD_PHASES}  ${phase}
+        Should Be True  ${state}
+        ...  Error! Following pod ${pod.metadata.name} has Failed status! Please, recheck pod status
     END
+    RETURN  ${state}
 
 Backup session with tls
     [Arguments]  ${auths}
