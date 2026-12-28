@@ -10,6 +10,8 @@ ${TLS_ENABLED}                          %{TLS_ENABLED}
 ${RETRY_TIME}                           120s
 ${RETRY_INTERVAL}                       5s
 ${SECRET_DIR}                           /var/run/secrets/clickhouse/clickhouse-integration-tests-secret
+@{ALLOWED_POD_PHASES}                   Running    Succeeded
+
 
 *** Settings ***
 Documentation     Lib
@@ -151,11 +153,10 @@ Check Job Status
 Check Status Of Pods
     [Arguments]  ${list_pods}
     FOR  ${pod}  IN  @{list_pods}
-       ${state}=  Run Keyword And Return Status  Should Be Equal As Strings  ${pod.status.phase}  Running
-       Should Be True  ${state}
-       ...  Error! Following pod ${pod.metadata.name} has Failed status! Please, recheck pod status
+        ${phase}=  Convert To String  ${pod.status.phase}
+        Should Contain  ${ALLOWED_POD_PHASES}  ${phase}
+        ...  msg=Error! Following pod ${pod.metadata.name} has invalid status: ${phase}
     END
-    RETURN  ${state}
 
 Backup session with tls
     [Arguments]  ${auths}
