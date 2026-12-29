@@ -9,7 +9,7 @@ Suite Setup         Load Clickhouse Secrets
 *** Test Cases ***
 Check Status Of Pods
     [Tags]  smoke  clickhouse
-    @{list_pods}=  Get Pods  ${NAMESPACE}
+    ${list_pods}=  Get Pods  ${NAMESPACE}
     Check Status Of Pods  ${list_pods}
 
 Check CRUD Operations
