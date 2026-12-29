@@ -24,9 +24,8 @@ Check Scale Backup Daemon
     Scale Down Deployment Entities By Service Name    clickhouse-backup-orchestrator    ${NAMESPACE}   with_check=True
     Sleep  10s
     Scale Up Deployment Entities By Service Name    clickhouse-backup-orchestrator    ${NAMESPACE}   with_check=True
-    ${pod}=  Get Pods By Service Name  clickhouse-backup-orchestrator  ${NAMESPACE}
-    @{pods}=    Create List  ${pod}
-    Check Status Of Pods  @{pods}
+    ${pods}=  Get Pods By Service Name  clickhouse-backup-orchestrator  ${NAMESPACE}
+    Check Status Of Pods  ${pods}
     Check Backup Status  ${backup_id}
 
 Check Scale Clickhouse Cluster
