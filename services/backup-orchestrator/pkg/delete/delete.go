@@ -100,7 +100,7 @@ func (delete *Delete) evictionLogic() {
 	backupClient := &client.HttpBackupClient{Host: "localhost", Port: utils.GetPort(), HttpClient: delete.Helper.HttpClient, Protocol: protocol}
 	lastFullBackupId := ""
 	isFound := false
-	_ = wait.PollImmediate(5*time.Second, 5*time.Minute, func() (done bool, err error) { //todo
+	_ = wait.PollImmediate(5*time.Second, 5*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		lastFullBackupId, isFound = backupClient.GetLatestFullBackup()
 		if !isFound {
 			delete.Log.Info("last full backup is not found. Trying again...")
@@ -117,12 +117,12 @@ func (delete *Delete) evictionLogic() {
 		if err != nil {
 			delete.Log.Error("error during listing full backups ", zap.Error(err))
 		}
-		lastFullTime, err := strconv.ParseInt(strings.Replace(lastFullBackupId, "T", "", -1), 10, 64)
+		lastFullTime, err := strconv.ParseInt(strings.ReplaceAll(lastFullBackupId, "T", ""), 10, 64)
 		if err != nil {
 			return
 		}
 		for _, backupName := range backups {
-			backupTime, err := strconv.ParseInt(strings.Replace(backupName, "T", "", -1), 10, 64)
+			backupTime, err := strconv.ParseInt(strings.ReplaceAll(backupName, "T", ""), 10, 64)
 			if err != nil {
 				delete.Log.Error(fmt.Sprintf("error during try to get timestamp for %s", backupName))
 			}

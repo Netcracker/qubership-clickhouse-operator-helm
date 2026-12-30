@@ -59,7 +59,7 @@ func (h *Helper) GetClickhouseServices() ([]string, error) {
 			}
 		}
 	} else {
-		log.Info(fmt.Sprintf("Can not get k8s services"))
+		log.Info("Can not get k8s services")
 		return nil, err
 	}
 	return resultServices, nil
@@ -68,7 +68,7 @@ func (h *Helper) GetClickhouseServices() ([]string, error) {
 func (h *Helper) UpdateClickhouseClusterService(service *corev1.Service) error {
 	err := h.client.Update(context.TODO(), service)
 	if err != nil {
-		log.Error(fmt.Sprintf("Failed to update ClickhouseClusterService %v", service.ObjectMeta.Name), zap.Error(err))
+		log.Error(fmt.Sprintf("Failed to update ClickhouseClusterService %v", service.Name), zap.Error(err))
 		return err
 	}
 	return nil

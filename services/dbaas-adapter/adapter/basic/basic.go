@@ -103,11 +103,11 @@ func (c ClickhouseServiceAdapter) CreateDatabase(ctx context.Context, requestOnC
 
 	log.Info(fmt.Sprintf("dbName is set to: %s", dbName))
 
-	conn, err := c.ClusterAdapter.GetConnection()
+	conn, err := c.GetConnection()
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	_, err = conn.Exec(createDatabaseQuery(dbName))
 	if err != nil {
@@ -169,14 +169,14 @@ func (c ClickhouseServiceAdapter) GetDatabases(ctx context.Context) []string {
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	rows, err := conn.Query(getDatabasesQuery())
 	if err != nil {
 		log.Error("cannot get databases list", zap.Error(err))
 		panic(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var databasesNames []string
 	for rows.Next() {
@@ -194,11 +194,11 @@ func (c ClickhouseServiceAdapter) GetDatabases(ctx context.Context) []string {
 func (c ClickhouseServiceAdapter) DropResources(ctx context.Context, resources []dao.DbResource) []dao.DbResource {
 	var droppedResources []dao.DbResource
 
-	conn, err := c.ClusterAdapter.GetConnection()
+	conn, err := c.GetConnection()
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	users := c.dropResourceByKind(ctx, conn, resources, UserKind)
 	droppedResources = append(droppedResources, users...)
@@ -246,14 +246,14 @@ func (c ClickhouseServiceAdapter) GetMetadataInternal(ctx context.Context, logic
 	if err != nil {
 		return nil, err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	rows, err := conn.Query(getMetadataQuery())
 	if err != nil {
 		log.Error(fmt.Sprintf("Couldn't obtain data from metadata table from %s", logicalDatabase), zap.Error(err))
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
 		err = rows.Scan(&metadataStr)
@@ -284,7 +284,7 @@ func (c ClickhouseServiceAdapter) UpdateMetadata(ctx context.Context, newMetadat
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	metadataJson, err := json.Marshal(newMetadata)
 	if err != nil {
@@ -357,18 +357,18 @@ func (c ClickhouseServiceAdapter) CreateUser(ctx context.Context, userName strin
 		password = c.Generate()
 	}
 
-	conn, err := c.ClusterAdapter.GetConnection()
+	conn, err := c.GetConnection()
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	rows, err := conn.Query(getUserQuery(userName))
 	if err != nil {
 		log.Error(fmt.Sprintf("Couldn't get user %s", userName), zap.Error(err))
 		panic(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	isUserExist := rows.Next()
 
@@ -458,7 +458,7 @@ func (c ClickhouseServiceAdapter) createMetadata(ctx context.Context, dbName str
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	_, err = conn.Exec(createMetadataQuery())
 	if err != nil {

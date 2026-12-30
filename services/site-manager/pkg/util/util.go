@@ -17,7 +17,6 @@ package util
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -84,7 +83,7 @@ func GetLogger() *zap.Logger {
 		zapcore.Lock(os.Stdout),
 		atom,
 	))
-	defer logger.Sync()
+	defer func() { _ = logger.Sync() }()
 	return logger
 }
 
@@ -127,20 +126,14 @@ func GetSmAuthUserName() string {
 }
 
 func GetKubeClientSet() kubernetes.Clientset {
-	k8sConfig, err := rest.InClusterConfig()
-	if err != nil {
-		//panic(err)
-	}
-	K8sClientSet, err := kubernetes.NewForConfig(k8sConfig)
-	if err != nil {
-		//panic(err)
-	}
+	k8sConfig, _ := rest.InClusterConfig()
+	K8sClientSet, _ := kubernetes.NewForConfig(k8sConfig)
 	return *K8sClientSet
 }
 
 func WaitTillActionCompletedForHost(host string) error {
 	timeout := time.Duration(GetTimeOut())
-	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) {
+	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		var actionRow ActionRow
 		log.Info("waiting until action will success")
 		if actionRow, err = GetLastActionStatusForHost(host); err != nil {
@@ -159,7 +152,7 @@ func WaitTillActionCompletedForHost(host string) error {
 			if actionRow.Error == "backup is already exists" {
 				return true, nil
 			}
-			return false, errors.New(fmt.Sprintf("desired action ends with error: %s. exiting", actionRow.Error))
+			return false, fmt.Errorf("desired action ends with error: %s. exiting", actionRow.Error)
 		}
 		return false, nil
 	})
@@ -179,7 +172,7 @@ func GetLastActionStatusForHost(service string) (ActionRow, error) {
 	if err != nil {
 		return ActionRow{}, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {

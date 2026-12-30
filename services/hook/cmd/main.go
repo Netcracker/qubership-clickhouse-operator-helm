@@ -26,6 +26,6 @@ var (
 func main() {
 
 	logger.Info("post hook executing started")
-	handler.UnlockSecret(utils.GetSecretNames())
+	_ = handler.UnlockSecret(utils.GetSecretNames())
 
 }

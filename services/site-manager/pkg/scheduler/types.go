@@ -50,13 +50,6 @@ type BackupInfo struct {
 	Locked     bool              `json:"locked"`
 }
 
-func (info BackupInfo) isActiveRegion() bool {
-	if val, ok := info.CustomVars["mode"]; ok {
-		return val == active
-	}
-	return false
-}
-
 func (info BackupInfo) String() string {
 	return fmt.Sprintf("Id=%s, Failed=%t, Valid=%t, CustomVars=%v", info.Id, info.Failed, info.Valid, info.CustomVars)
 }

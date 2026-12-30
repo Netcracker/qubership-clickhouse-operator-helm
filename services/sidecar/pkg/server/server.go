@@ -39,11 +39,6 @@ func InitBackupSenderServer() {
 	}
 }
 
-type sender struct {
-	backupid    string `json:"backupid"`
-	destination string `json:"destination"`
-}
-
 func nfssync(response http.ResponseWriter, req *http.Request) {
 
 	var err error
@@ -93,7 +88,7 @@ func nfssync(response http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		log.Error("Response 400.")
 		response.WriteHeader(400)
-		_, _ = fmt.Fprintf(response, fmt.Sprintf("%s", err))
+		_, _ = fmt.Fprint(response, err)
 	} else {
 		log.Debug("Response 200.")
 		response.WriteHeader(200)
@@ -108,7 +103,7 @@ func runrsync(source string, dst string) error {
 	}
 	dst = strings.TrimSuffix(dst, "/")
 	cmd := exec.Command("rsync", "-a", "-H", "--delete", "--progress", "--numeric-ids", source+"/", dst)
-	log.Info(fmt.Sprintf("%s", cmd))
+	log.Info(cmd.String())
 	var outb, errb bytes.Buffer
 	cmd.Stdout = &outb
 	cmd.Stderr = &errb
@@ -137,9 +132,9 @@ func deletePath(response http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		log.Error(fmt.Sprintf("failed to delete. error:%s", err))
 		response.WriteHeader(500)
-		_, _ = fmt.Fprintf(response, fmt.Sprintf("%s", err))
+		_, _ = fmt.Fprint(response, err)
 	} else {
 		response.WriteHeader(200)
-		_, _ = fmt.Fprintf(response, fmt.Sprintf("%s successfully delete", path))
+		_, _ = fmt.Fprintf(response, "%s successfully delete", path)
 	}
 }

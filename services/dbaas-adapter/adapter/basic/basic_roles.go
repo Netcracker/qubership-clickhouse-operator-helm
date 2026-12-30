@@ -34,7 +34,8 @@ const (
 
 func (c ClickhouseServiceAdapter) grantUsersAccordingRoles(conn cluster.Conn, dbName string, users map[string]string) error {
 	for user, role := range users {
-		if role == AdminRole {
+		switch role {
+		case AdminRole:
 			_, err := conn.Exec(grantAdminQuery(dbName, user))
 			if err != nil {
 				return err
@@ -47,12 +48,12 @@ func (c ClickhouseServiceAdapter) grantUsersAccordingRoles(conn cluster.Conn, db
 			if err != nil {
 				return err
 			}
-		} else if role == RORole {
+		case RORole:
 			_, err := conn.Exec(grantROQuery(dbName, user))
 			if err != nil {
 				return err
 			}
-		} else if role == RWRole {
+		case RWRole:
 			_, err := conn.Exec(grantRWQuery(dbName, user))
 			if err != nil {
 				return err

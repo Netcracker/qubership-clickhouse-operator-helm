@@ -73,7 +73,7 @@ func getUsersForReplicatedStorage(a cluster.ClusterAdapter) []string {
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	query := "SELECT name FROM system.users WHERE storage = 'local_directory'"
 
@@ -82,7 +82,7 @@ func getUsersForReplicatedStorage(a cluster.ClusterAdapter) []string {
 		log.Error("cannot get users for replicated storage", zap.Error(err))
 		panic(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	users := []string{}
 	for rows.Next() {
@@ -103,7 +103,7 @@ func moveUserToReplicatedStorage(a cluster.ClusterAdapter, user string) {
 		log.Error(fmt.Sprintf("cannot get connection to move user %s to replicated storage", user), zap.Error(err))
 		return
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	query := fmt.Sprintf("MOVE USER \"%s\" TO replicated", user)
 
@@ -145,7 +145,7 @@ func grantDictionaryReload(a basic.ClickhouseServiceAdapter, username string) er
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	_, err = conn.Exec(basic.GrantDictionaryReloadQuery(username))
 	if err != nil {
 		log.Error(fmt.Sprintf("cannot grant SYSTEM RELOAD DICTIONARY to %s", username), zap.Error(err))
@@ -160,7 +160,7 @@ func grantAdminRemote(a basic.ClickhouseServiceAdapter, username string) error {
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	_, err = conn.Exec(basic.GrantAdminRemoteQuery(username))
 	if err != nil {
@@ -175,7 +175,7 @@ func getUsersForDatabase(a basic.ClickhouseServiceAdapter, database string) (map
 	if err != nil {
 		panic(err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	adminRole, err := getUserByRole(conn, database, basic.AdminRole)
 	if err != nil {
 		return nil, err
@@ -201,7 +201,7 @@ func getUserByRole(conn cluster.Conn, database, role string) (string, error) {
 		log.Error(errMsg, zap.Error(err))
 		return "", err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var username string
 	for rows.Next() {

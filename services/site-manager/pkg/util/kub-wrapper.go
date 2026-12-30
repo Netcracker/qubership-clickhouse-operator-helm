@@ -212,7 +212,7 @@ func (wrapper *K8sWrapper) PatchReplicatorDeploymentForMode(mode string) error {
 
 func (wrapper *K8sWrapper) waitForReplicator() error {
 	siteManagerLabels := map[string]string{"app": ReplicatorName}
-	return wait.PollImmediate(time.Second, 5*time.Minute, func() (done bool, err error) {
+	return wait.PollImmediate(time.Second, 5*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		return wrapper.checkPodsByLabel(siteManagerLabels, 1)
 	})
 }

@@ -39,14 +39,13 @@ func GetDatabaseList(chHosts []string) ([]string, error) {
 
 	databases := make([]string, 0)
 
-	for _, chHost := range chHosts {
-		dbC, err = getChDb(chHost, constants.DefaultDb)
+	if len(chHosts) > 0 {
+		dbC, err = getChDb(chHosts[0], constants.DefaultDb)
 		if err != nil {
 			return nil, err
 		}
-		break
 	}
-	defer dbC.Close()
+	defer func() { _ = dbC.Close() }()
 
 	rows, err := dbC.Query(`SELECT name FROM system.databases where name not like 'default' and name not like 'system';`)
 	if err != nil {
@@ -54,7 +53,7 @@ func GetDatabaseList(chHosts []string) ([]string, error) {
 		return nil, err
 	}
 
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
 		if err = rows.Scan(&database); err != nil {
@@ -80,7 +79,7 @@ func DropDatabases(chHost string, databases []string) error {
 	if err != nil {
 		return err
 	}
-	defer dbC.Close()
+	defer func() { _ = dbC.Close() }()
 
 	for _, database := range databases {
 		//we don't want to drop this one, coz we need to connect to any db
@@ -93,7 +92,7 @@ func DropDatabases(chHost string, databases []string) error {
 		}
 	}
 
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	return nil
 }
 
@@ -103,9 +102,12 @@ func GetQueueSizeForHostAndDb(chHost, db string) (string, error) {
 		return "", err
 	}
 
-	defer dbC.Close()
+	defer func() { _ = dbC.Close() }()
 	var qSize string
 	rows, err := dbC.Query("SELECT sum(queue_size) as q FROM system.replicas;")
+	if err != nil {
+		return "", err
+	}
 	for rows.Next() {
 		if err = rows.Scan(&qSize); err != nil {
 			log.Error("Can't get response from rows", zap.Error(err))

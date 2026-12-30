@@ -32,7 +32,7 @@ func GetLogger() *zap.Logger {
 		zapcore.Lock(os.Stdout),
 		atom,
 	))
-	defer logger.Sync()
+	defer func() { _ = logger.Sync() }()
 	loglvl := GetEnv("LOGLEVEL", "info")
 	if strings.ToLower(loglvl) == "debug" {
 		atom.SetLevel(zap.DebugLevel)

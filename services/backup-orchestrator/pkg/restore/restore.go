@@ -100,7 +100,7 @@ func (restore *Restore) PerformRestore() error {
 
 	if len(dbMapStr) > 0 && strings.ToLower(restore.DropSrcDb) == "true" {
 		restore.Log.Info(fmt.Sprintf("Databases %s will be deleted!", dbList))
-		driver.DropDatabases(mainHost, dbList)
+		_ = driver.DropDatabases(mainHost, dbList)
 	}
 
 	errChan := make(chan error, len(restoreHosts))

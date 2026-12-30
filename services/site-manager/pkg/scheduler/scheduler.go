@@ -120,7 +120,7 @@ func (downloader *BackupsDownloader) Download(ignoreActive bool) error {
 }
 
 func (downloader *BackupsDownloader) DeleteBackupsOlder(lastFullBackupId string, backups map[string][]string) error {
-	timesTemp, err := strconv.ParseInt(strings.Replace(lastFullBackupId, "T", "", -1), 10, 64)
+	timesTemp, err := strconv.ParseInt(strings.ReplaceAll(lastFullBackupId, "T", ""), 10, 64)
 	logger.Info(fmt.Sprintf("list of backups to delete %s, but no later than %s", backups, lastFullBackupId))
 	if err != nil {
 		return err
@@ -129,7 +129,7 @@ func (downloader *BackupsDownloader) DeleteBackupsOlder(lastFullBackupId string,
 	for host, backupIds := range backups {
 		for _, backupId := range backupIds {
 			// curl -XPOST localhost:8080/evict/<backupid>
-			backupTT, errConv := strconv.ParseInt(strings.Replace(backupId, "T", "", -1), 10, 64)
+			backupTT, errConv := strconv.ParseInt(strings.ReplaceAll(backupId, "T", ""), 10, 64)
 			if errConv != nil {
 				logger.Error(fmt.Sprintf("Unable to convert backup ID to timestamp. %s", backupId), zap.Error(err))
 				continue
@@ -155,7 +155,7 @@ func (downloader *BackupsDownloader) deleteLocalBackup(host, backupId string) er
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		bodyBytes, err := io.ReadAll(res.Body)
 		if err != nil {
@@ -194,7 +194,7 @@ func getLocalBackupsForHost(host string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
@@ -279,13 +279,13 @@ func downloadBackupForHost(host, backupId string) error {
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		bodyBytes, err := io.ReadAll(res.Body)
 		if err != nil {
 			logger.Error("there is an error during body read", zap.Error(err))
 		}
-		return errors.New(fmt.Sprintf("failed to do the actions: %s", string(bodyBytes)))
+		return fmt.Errorf("failed to do the actions: %s", string(bodyBytes))
 	}
 
 	return util.WaitTillActionCompletedForHost(host)

@@ -77,7 +77,7 @@ func Set(marker string) error {
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	// Create table if not exists
 	if _, err = db.Exec(createTableSQL); err != nil {
@@ -169,7 +169,7 @@ func Get() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	for i := 0; i < 10; i++ {
 

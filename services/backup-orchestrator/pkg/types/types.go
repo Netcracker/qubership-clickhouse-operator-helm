@@ -50,7 +50,7 @@ type BackupInfo struct {
 }
 
 func (backup BackupInfo) String() string {
-	return fmt.Sprintf("Id=%s, Failed=%s, Valid=%s, CustomVars=%s", backup.Id, backup.Failed, backup.Valid, backup.CustomVars)
+	return fmt.Sprintf("Id=%s, Failed=%t, Valid=%t, CustomVars=%v", backup.Id, backup.Failed, backup.Valid, backup.CustomVars)
 }
 
 type BackupIdsList []string
