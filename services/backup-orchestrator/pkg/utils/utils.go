@@ -19,10 +19,8 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -40,10 +38,8 @@ import (
 )
 
 var (
-	k8sClient  client.Client
-	backupPath = "/backup-storage"
-	activeMode = "active"
-	log        = GetLogger()
+	k8sClient client.Client
+	log       = GetLogger()
 )
 
 const (
@@ -86,7 +82,7 @@ func GetLogger() *zap.Logger {
 		zapcore.Lock(os.Stdout),
 		atom,
 	))
-	defer logger.Sync()
+	defer func() { _ = logger.Sync() }()
 	return logger
 }
 
@@ -140,16 +136,22 @@ func WriteActionInfo(data interface{}, fileName string, backupId string) error {
 
 	fullFileName := fmt.Sprintf("%s/%s.json", backupId, fileName)
 
-	if !FileExist(fmt.Sprintf(fullFileName)) {
+	if !FileExist(fullFileName) {
 		file, err = create(fullFileName)
 		if err != nil {
 			return err
 		}
 	} else {
-		file, err = os.OpenFile(fullFileName, os.O_APPEND|os.O_WRONLY, 770)
+		file, err = os.OpenFile(fullFileName, os.O_APPEND|os.O_WRONLY, 0)
+		if err != nil {
+			return err
+		}
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	result, err := json.Marshal(data)
+	if err != nil {
+		return err
+	}
 	if _, err := file.Write(result); err != nil {
 		return err
 	}
@@ -159,7 +161,10 @@ func WriteActionInfo(data interface{}, fileName string, backupId string) error {
 
 func GetDbsFromFile(backupName string) ([]string, error) {
 	dbFilePath := fmt.Sprintf("%s/databases.json", backupName)
-	b, err := ioutil.ReadFile(dbFilePath)
+	b, err := os.ReadFile(dbFilePath)
+	if err != nil {
+		return nil, err
+	}
 	var j []string
 	err = json.Unmarshal(b, &j)
 	if err != nil {
@@ -228,13 +233,13 @@ func GetLastActionStatusForHost(client http.Client, service string) (types.Actio
 		url = fmt.Sprintf("https://%s:7171/backup/actions?last=1", service)
 	}
 	timeout := time.Duration(getTimeOut())
-	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (bool, error) {
+	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (bool, error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		res, err := client.Get(url)
 		if err != nil {
 			log.Warn("there is an error in GET URL", zap.Error(err))
 			return false, nil // Retry
 		}
-		defer res.Body.Close()
+		defer func() { _ = res.Body.Close() }()
 
 		body, readErr := io.ReadAll(res.Body)
 		if err != nil {
@@ -259,7 +264,7 @@ func GetLastActionStatusForHost(client http.Client, service string) (types.Actio
 	})
 
 	if err != nil {
-		return types.ActionRow{}, errors.New(fmt.Sprintf("failed to get last action status, error found: %s.", err))
+		return types.ActionRow{}, fmt.Errorf("failed to get last action status, error found: %s", err)
 	}
 
 	return result, nil
@@ -338,7 +343,7 @@ func PostActionAndWait(client http.Client, httpMethod string, hostname string, p
 	}
 
 	timeout := time.Duration(getTimeOut())
-	pollErr := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) {
+	pollErr := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 
 		if strings.ToLower(httpMethod) == "get" {
 			logger.Info("Method: GET URL: " + url)
@@ -387,7 +392,7 @@ func PostActionAndWait(client http.Client, httpMethod string, hostname string, p
 
 func waitTillActionCompletedForHost(client http.Client, host string, logger *zap.Logger) error {
 	timeout := time.Duration(getTimeOut())
-	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) {
+	err := wait.PollImmediate(5*time.Second, timeout*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		var actionRow types.ActionRow
 		logger.Info("waiting until action will success")
 		if actionRow, err = GetLastActionStatusForHost(client, host); err != nil {
@@ -406,7 +411,7 @@ func waitTillActionCompletedForHost(client http.Client, host string, logger *zap
 			if actionRow.Error == "backup is already exists" {
 				return true, nil
 			}
-			return false, errors.New(fmt.Sprintf("desired action ends with error: %s. exiting", actionRow.Error))
+			return false, fmt.Errorf("desired action ends with error: %s. exiting", actionRow.Error)
 		case "cancel":
 			logger.Info("action was canceled")
 			return true, nil

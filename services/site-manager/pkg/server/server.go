@@ -134,10 +134,7 @@ func authenticated(tokenReview *k8sAuth.TokenReview) bool {
 		return false
 	}
 	userName := tokenReview.Status.User.Username
-	if util.GetSmAuthUserName() != userName {
-		return false
-	}
-	return true
+	return util.GetSmAuthUserName() == userName
 }
 
 func (smHandler *siteManagerHandler) parseRequest(request *http.Request) SmPayload {

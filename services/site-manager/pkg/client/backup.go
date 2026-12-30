@@ -73,7 +73,7 @@ func (client *HttpBackupClient) listBackupsByType(backupType string) (BackupIdsL
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 
@@ -83,7 +83,7 @@ func (client *HttpBackupClient) listBackupsByType(backupType string) (BackupIdsL
 
 	var backupIds BackupIdsList
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.Decode(&backupIds)
+	_ = dec.Decode(&backupIds)
 
 	return backupIds, nil
 }
@@ -98,7 +98,7 @@ func (client *HttpBackupClient) getInfoForBackupByType(backupId string, backupTy
 	if err != nil {
 		return BackupInfo{}, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 
@@ -107,7 +107,7 @@ func (client *HttpBackupClient) getInfoForBackupByType(backupId string, backupTy
 	}
 	var backupInfo BackupInfo
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.Decode(&backupInfo)
+	_ = dec.Decode(&backupInfo)
 	return backupInfo, nil
 }
 
@@ -184,7 +184,7 @@ func (client *HttpBackupClient) requestBackup(backupType string) (string, error)
 	if err != nil {
 		return "", err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
 		return "", err
@@ -206,7 +206,7 @@ func (client *HttpBackupClient) waitForFullBackupCompleted(backupId string) erro
 func (client *HttpBackupClient) waitForBackupCompleted(backupId string, backupType string) error {
 	logger.Info(fmt.Sprintf("wait for %s backup to complete: %s", backupType, backupId))
 
-	err := wait.PollImmediate(5*time.Second, 15*time.Minute, func() (done bool, err error) {
+	err := wait.PollImmediate(5*time.Second, 15*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		backupInfo, err := client.getInfoForBackupByType(backupId, backupType)
 		if err != nil {
 			return false, err
@@ -263,17 +263,17 @@ func (client *HttpBackupClient) waitTillSuccessfulRestore(trackingId string, bac
 		StatusPath = "incremental/" + StatusPath
 	}
 	url := fmt.Sprintf("%s://%s:%s/%s/%s", client.Protocol, client.Host, client.Port, StatusPath, trackingId)
-	err := wait.PollImmediate(5*time.Second, 15*time.Minute, func() (done bool, err error) {
+	err := wait.PollImmediate(5*time.Second, 15*time.Minute, func() (done bool, err error) { //nolint:staticcheck // PollImmediate waits forever on a zero timeout; its replacement does not
 		res, err := http.Get(url)
 		if err != nil {
 			logger.Error(fmt.Sprintf("cannot connect to %s", url))
 			return false, nil
 		}
-		defer res.Body.Close()
+		defer func() { _ = res.Body.Close() }()
 		body, err := io.ReadAll(res.Body)
 		var restoreInfo RestoreInfo
 		dec := json.NewDecoder(bytes.NewReader(body))
-		dec.Decode(&restoreInfo)
+		_ = dec.Decode(&restoreInfo)
 		logger.Info(fmt.Sprintf("Restore is in progress, current status: %s", restoreInfo.Status))
 		switch restoreInfo.Status {
 		case "Successful":
@@ -324,7 +324,7 @@ func (client *HttpBackupClient) requestIncrementalRestore(backupId string) (trac
 			if err != nil {
 				return false, err
 			}
-			defer res.Body.Close()
+			defer func() { _ = res.Body.Close() }()
 
 			bodyBytes, err := io.ReadAll(res.Body)
 			if err != nil {
@@ -417,7 +417,7 @@ func (client *HttpBackupClient) requestFullRestore(backupId string) (trackingId 
 			if err != nil {
 				return false, err
 			}
-			defer res.Body.Close()
+			defer func() { _ = res.Body.Close() }()
 
 			bodyBytes, err := io.ReadAll(res.Body)
 			if err != nil {

@@ -17,7 +17,7 @@ import sys
 import time
 
 sys.path.append('./tests/shared/lib')
-from PlatformLibrary import PlatformLibrary
+from PlatformLibrary import PlatformLibrary  # noqa: E402
 
 
 # Helper class to recursively convert dict to object with attribute access
@@ -42,10 +42,11 @@ if __name__ == '__main__':
     time.sleep(timeout_before_start)
     try:
         k8s_library = PlatformLibrary("true")
-    except:
+    except Exception:
         exit(1)
     timeout_start = time.time()
-    clickhouse_cr = k8s_library.get_custom_resource('clickhouse.altinity.com/v1', 'ClickHouseInstallation', namespace, 'cluster')
+    clickhouse_cr = k8s_library.get_custom_resource(
+        'clickhouse.altinity.com/v1', 'ClickHouseInstallation', namespace, 'cluster')
 
     # Convert dict to object for attribute access
     clickhouse_cr_obj = DictToObject(clickhouse_cr)
@@ -67,7 +68,7 @@ if __name__ == '__main__':
                 names.append(stateful.metadata.name)
             active_stateful_sets = k8s_library.get_active_stateful_sets_count(names, namespace)
             print(f'Current Active Stateful Sets: {active_stateful_sets}, waiting: {clickhouse_expected_pods}')
-        except:
+        except Exception:
             time.sleep(10)
             continue
         if clickhouse_expected_pods == active_stateful_sets:
@@ -78,7 +79,7 @@ if __name__ == '__main__':
     print('Start to check if clickhouse-backup-orchestrator pod available')
     try:
         backup_deployment = k8s_library.get_deployment_entity("clickhouse-backup-orchestrator", namespace)
-    except:
+    except Exception:
         backup_deployment = None
     readiness_backup = False
     if backup_deployment:
@@ -87,10 +88,11 @@ if __name__ == '__main__':
             try:
                 all_pods_in_project = k8s_library.get_pods(namespace)
                 for pod in all_pods_in_project:
-                    if pod.metadata.labels.get('app') == 'clickhouse-backup-orchestrator' and pod.status.container_statuses[0].ready:
+                    if (pod.metadata.labels.get('app') == 'clickhouse-backup-orchestrator'
+                            and pod.status.container_statuses[0].ready):
                         readiness_backup = True
                         break
-            except:
+            except Exception:
                 pass
             if readiness_backup:
                 break
@@ -100,5 +102,6 @@ if __name__ == '__main__':
     if readiness_clickhouse and readiness_backup:
         print('Clickhouse and Clickhouse-backup-orchestrator are running, start tests...')
         exit(0)
-    print(f'Some component is not running! Clickhouse: {readiness_clickhouse}, Clickhouse-backup-orchestrator: {readiness_backup}')
+    print(f'Some component is not running! Clickhouse: {readiness_clickhouse}, '
+          f'Clickhouse-backup-orchestrator: {readiness_backup}')
     exit(1)

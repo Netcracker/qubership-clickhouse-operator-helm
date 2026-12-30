@@ -69,7 +69,7 @@ func (terminate *Terminate) killRequest(hostname string) error {
 		terminate.Log.Warn(fmt.Sprintf("No actions matches with %s backup id", backupId))
 		return nil
 	}
-	command := strings.Replace(actionRow.Command, " ", "%20", -1)
+	command := strings.ReplaceAll(actionRow.Command, " ", "%20")
 
 	switch actionRow.Status {
 	case "in progress":

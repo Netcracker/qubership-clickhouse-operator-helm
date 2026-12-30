@@ -100,7 +100,7 @@ func (client *HttpBackupClient) EvictBackups(backup, backupType string) (string,
 	if err != nil {
 		return "", false
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 
@@ -112,7 +112,7 @@ func (client *HttpBackupClient) EvictBackups(backup, backupType string) (string,
 	}
 	var evictInfo string
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.Decode(&evictInfo)
+	_ = dec.Decode(&evictInfo)
 	return evictInfo, true
 }
 
@@ -126,7 +126,7 @@ func (client *HttpBackupClient) getInfoForBackupByType(lastBackupId string, back
 	if err != nil {
 		return types.BackupInfo{}, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 
@@ -135,7 +135,7 @@ func (client *HttpBackupClient) getInfoForBackupByType(lastBackupId string, back
 	}
 	var backupInfo types.BackupInfo
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.Decode(&backupInfo)
+	_ = dec.Decode(&backupInfo)
 	return backupInfo, nil
 }
 
@@ -150,7 +150,7 @@ func (client *HttpBackupClient) ListBackupsByType(backupType string) (types.Back
 	if err != nil {
 		return nil, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 
 	body, err := io.ReadAll(res.Body)
 
@@ -160,7 +160,7 @@ func (client *HttpBackupClient) ListBackupsByType(backupType string) (types.Back
 
 	var backupIds types.BackupIdsList
 	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.Decode(&backupIds)
+	_ = dec.Decode(&backupIds)
 
 	return backupIds, nil
 }
