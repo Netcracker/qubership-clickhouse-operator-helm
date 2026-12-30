@@ -4,8 +4,7 @@ kind: PrometheusRule
 metadata:
   labels:
     name: clickhouse-tls-status-metric
-    {{ include "kubernetes.labels" . | nindent 4 }}
-    app.kubernetes.io/component: monitoring
+    {{- include "clickhouse.overrideYaml" (dict "base" (include "kubernetes.labels" .) "override" (dict "app.kubernetes.io/component" "monitoring")) | nindent 4 }}
   name: clickhouse-tls-status-metric
 spec:
   groups:

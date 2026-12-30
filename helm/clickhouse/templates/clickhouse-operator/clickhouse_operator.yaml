@@ -46,10 +46,7 @@ spec:
       affinity: {{ .Values.affinity | toJson }}
       {{ end }}
       securityContext:
-        {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-        {{- with .Values.clickhouseOperator.securityContext.pod }}
-        {{- toYaml . | nindent 8 -}}
-        {{- end }}
+        {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.clickhouseOperator.securityContext.pod) | nindent 8 }}
       volumes:
         - name: etc-clickhouse-operator-folder
           configMap:
@@ -122,10 +119,7 @@ spec:
           resources:
 {{ toYaml .Values.clickhouseOperator.resources | indent 12 }}
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.clickhouseOperator.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.clickhouseOperator.securityContext.container) | nindent 12 }}
         - name: metrics-exporter
           image: {{ template "metrics-exporter.image" . }}
           ports:
@@ -150,10 +144,7 @@ spec:
               port: 8888
             timeoutSeconds: 5
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.clickhouseOperator.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.clickhouseOperator.securityContext.container) | nindent 12 }}
           volumeMounts:
             - name: etc-clickhouse-operator-folder
               mountPath: /etc/clickhouse-operator

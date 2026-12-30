@@ -104,10 +104,7 @@ spec:
               port: 8080
             timeoutSeconds: 5
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.integrationTests.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.integrationTests.securityContext.container) | nindent 12 }}
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
       serviceAccountName: clickhouse-integration-tests
@@ -121,8 +118,5 @@ spec:
             secretName: clickhouse-integration-tests-secret
             defaultMode: 420
       securityContext:
-        {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-        {{- with .Values.integrationTests.securityContext.pod }}
-        {{- toYaml . | nindent 8 -}}
-        {{- end }}
+        {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.integrationTests.securityContext.pod) | nindent 8 }}
 {{- end -}}

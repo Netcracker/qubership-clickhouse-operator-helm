@@ -1,0 +1,91 @@
+# Sharded and replicated cluster with TLS, NFS backups, monitoring, routes and scheduling options.
+PAAS_PLATFORM: KUBERNETES
+MONITORING_ENABLED: true
+
+podLabels:
+  app.kubernetes.io/part-of: clickhouse
+tolerations:
+  - key: clickhouse
+    operator: Exists
+    effect: NoSchedule
+pvc:
+  metadata:
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false
+
+tls:
+  enabled: true
+  zookeeper: true
+  generateCerts:
+    enabled: true
+    duration: 365
+
+clickhouseOperator:
+  events: true
+  securityContext:
+    pod:
+      runAsUser: 1000
+      fsGroup: 1000
+    container:
+      readOnlyRootFilesystem: false
+  priorityClassName: high-priority
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+clickhouseCluster:
+  securityContext:
+    pod:
+      runAsUser: 1000
+      fsGroup: 1000
+    container:
+      readOnlyRootFilesystem: false
+  shardsCount: 2
+  replicasCount: 3
+  pvSize: 100Gi
+  storageClassName: local-path
+  strictHealthCheck: true
+  skipBinaryChecksumChecks: true
+  priorityClassName: high-priority
+  serviceMonitor: true
+  nodeSelector:
+    clickhouse: allow
+  resources:
+    limits:
+      cpu: "4"
+      memory: 16Gi
+    requests:
+      cpu: "2"
+      memory: 8Gi
+  ingressHttp:
+    host: clickhouse.example.com
+    gatewayName: default-external-gateway
+    gatewayNamespace: envoy-gateway
+  configuration:
+    profiles:
+      default/max_threads: 8
+    settings:
+      max_connections: 4096
+
+backupDaemon:
+  install: true
+  storage:
+    remote: nfs
+    nfs:
+      imageSidecar: ghcr.io/netcracker/qubership-docker-clickhouse-backup-sidecar:main
+      pvSize: 100Gi
+      storageClassName: local-path
+      resources:
+        limits:
+          cpu: 100m
+          memory: 256Mi
+        requests:
+          cpu: 100m
+          memory: 256Mi
+
+pvcAnnotationsCleanup:
+  dockerImage: ghcr.io/netcracker/qubership-clickhouse-pvc-cleanup:main

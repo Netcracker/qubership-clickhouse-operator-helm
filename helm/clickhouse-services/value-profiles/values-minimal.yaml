@@ -1,0 +1,5 @@
+# Smallest installation: backup orchestrator with local storage only.
+backupDaemon:
+  install: true
+  storage:
+    remote: none

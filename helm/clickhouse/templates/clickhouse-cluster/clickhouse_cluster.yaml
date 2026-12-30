@@ -267,10 +267,7 @@ Without TLS, nothing listens on these ports. */}}
 {{ .Values.tolerations | toYaml | indent 12 }}
 {{ end }}
           securityContext:
-            {{- include "clickhouse.globalPodSecurityContext" . | nindent 12 }}
-            {{- with .Values.clickhouseCluster.securityContext.pod }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.clickhouseCluster.securityContext.pod) | nindent 12 }}
           {{ if .Values.clickhouseCluster.priorityClassName }}
           priorityClassName: {{ .Values.clickhouseCluster.priorityClassName }}
           {{ end }}
@@ -293,10 +290,7 @@ Without TLS, nothing listens on these ports. */}}
                   readOnly: true
 {{- end }}
               securityContext:
-                {{- include "clickhouse-cluster.globalContainerSecurityContext" . | nindent 16 }}
-                {{- with .Values.clickhouseCluster.securityContext.container }}
-                {{- toYaml . | nindent 16 -}}
-                {{- end }}
+                {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse-cluster.globalContainerSecurityContext" .) "override" .Values.clickhouseCluster.securityContext.container) | nindent 16 }}
               ports:
                 - containerPort: 8888
                   name: metrics

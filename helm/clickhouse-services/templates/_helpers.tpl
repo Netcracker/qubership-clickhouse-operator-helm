@@ -306,3 +306,14 @@ resource, its secret RBAC and the adapter's own mode can never disagree.
 {{- define "clickhouse.dbaas.declarativeRegistration" -}}
 {{- and .Values.dbaas.install (.Capabilities.APIVersions.Has "dbaas.netcracker.com/v1/PhysicalDatabase") | ternary "true" "" -}}
 {{- end -}}
+
+{{/*
+Renders the base YAML mapping with the override keys applied on top, so that each key appears once.
+*/}}
+{{- define "clickhouse.overrideYaml" -}}
+{{- $result := .base | fromYaml -}}
+{{- range $key, $value := .override -}}
+{{- $_ := set $result $key $value -}}
+{{- end -}}
+{{- toYaml $result -}}
+{{- end -}}
