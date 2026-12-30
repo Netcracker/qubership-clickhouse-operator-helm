@@ -94,19 +94,6 @@ Returns "true" when a custom S3 CA certificate (from sslCert or sslSecretName) i
   {{- end -}}
 {{- end -}}
 
-{{/*
-Returns "true" when S3 TLS certificate verification is explicitly disabled
-while a custom CA certificate is configured
-*/}}
-{{- define "clickhouse.backupS3SslConflict" -}}
-  {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
-  {{- if and (or $s3.sslCert $s3.sslSecretName) (eq (toString $s3.disable_cert_verification) "true") -}}
-    {{- printf "true" -}}
-  {{- else -}}
-    {{- printf "false" -}}
-  {{- end -}}
-{{- end -}}
-
 {{- define "clickhouse_backup" -}}
 - name: clickhouse-backup
   image: {{ template "docker_ch_backup.image" . }}

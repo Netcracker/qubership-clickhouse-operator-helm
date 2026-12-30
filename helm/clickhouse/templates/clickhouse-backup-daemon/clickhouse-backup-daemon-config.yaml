@@ -73,10 +73,7 @@ type: Opaque
 
 {{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
 {{- $sslSecretName := include "clickhouse.backupS3SslSecretName" . }}
-{{- if and (eq (include "clickhouse.isS3Enabled" .) "true") (eq (include "clickhouse.backupS3SslEnabled" .) "true") (eq (include "clickhouse.backupS3SslConflict" .) "true") }}
-{{- fail "backupDaemon.storage.s3: sslCert/sslSecretName and disable_cert_verification: true are mutually exclusive - disable_cert_verification turns S3 TLS verification off and the custom CA would never be used" }}
-{{- end }}
-{{- if and (eq (include "clickhouse.isS3Enabled" .) "true") $s3.sslCert }}
+{{- if and (eq (include "clickhouse.isS3Enabled" .) "true") (eq (include "clickhouse.backupS3SslEnabled" .) "true") (not (eq (toString $s3.disable_cert_verification) "true")) }}
 apiVersion: v1
 kind: Secret
 metadata:
