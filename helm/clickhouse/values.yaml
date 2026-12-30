@@ -722,9 +722,11 @@ backupDaemon:
 #      secret_key: minio123
 #      debug: true
 #      disable_ssl: true
+#      disable_cert_verification: false
 #      acl: private
 #      force_path_style: true
-
+#      sslCert: ""
+#      sslSecretName: ""
 
   ## The resources describes the compute resource requests and limits for single Pod(clickhouse-server).
   ## Ref: https://kubernetes.io/docs/user-guide/compute-resources/

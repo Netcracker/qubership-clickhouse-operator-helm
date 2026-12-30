@@ -65,6 +65,35 @@ metadata:
   {{- printf "%s" .Values.backupDaemon.storage.nfs.imageSidecar -}}
 {{- end -}}
 
+{{/*
+*/}}
+{{- define "clickhouse.backupS3SslSecretName" -}}
+  {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
+  {{- if $s3.sslCert -}}
+    {{- if $s3.sslSecretName -}}
+      {{- $s3.sslSecretName -}}
+    {{- else -}}
+      {{- printf "backup-daemon-s3-tls-secret" -}}
+    {{- end -}}
+  {{- else if $s3.sslSecretName -}}
+    {{- $s3.sslSecretName -}}
+  {{- else -}}
+    {{- printf "" -}}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Returns "true" when a custom S3 CA certificate (from sslCert or sslSecretName) is configured
+*/}}
+{{- define "clickhouse.backupS3SslEnabled" -}}
+  {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
+  {{- if or $s3.sslCert $s3.sslSecretName -}}
+    {{- printf "true" -}}
+  {{- else -}}
+    {{- printf "false" -}}
+  {{- end -}}
+{{- end -}}
+
 {{- define "clickhouse_backup" -}}
 - name: clickhouse-backup
   image: {{ template "docker_ch_backup.image" . }}
@@ -88,8 +117,13 @@ metadata:
     - name: CLICKHOUSE_BACKUP_CONFIG
       value: /backup-config/clickhouse-backup-config.yaml
     {{ if eq (include "clickhouse.isS3Enabled" .) "true" }}
+    {{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
     - name: ALLOW_EMPTY_BACKUPS
       value: 'true'
+    {{ if eq (include "clickhouse.backupS3SslEnabled" .) "true" }}
+    - name: SSL_CERT_DIR
+      value: /etc/ssl/certs:/var/run/secrets/clickhouse/s3-ssl-ca
+    {{ end }}
     {{ end }}
 {{- range $key, $val := .Values.backupDaemon.envs }}
     - name: {{ $key }}
@@ -114,9 +148,18 @@ metadata:
       mountPath: /var/run/secrets/clickhouse/ch-credentials
       readOnly: true
 {{- if eq (include "clickhouse.isS3Enabled" .) "true" }}
+    {{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
     - name: s3-remote-storage-credentials-ch-backup
       mountPath: /var/run/secrets/clickhouse/s3-remote-storage-credentials-ch-backup
       readOnly: true
+{{- if eq (include "clickhouse.backupS3SslEnabled" .) "true" }}
+    - name: s3-ssl-ca-secret
+      mountPath: /var/run/secrets/clickhouse/s3-ssl-ca
+      readOnly: true
+      items:
+        - key: ca.crt
+          path: ca.crt
+{{- end }}
 {{- end }}
   imagePullPolicy: IfNotPresent
   livenessProbe:
