@@ -49,7 +49,7 @@ data:
   {{ if eq (include "clickhouse.isS3Enabled" .) "true" }}
     s3:
 	{{- range $key, $value := .Values.backupDaemon.storage.s3 }}
-      {{- if or (ne $key "access_key") (ne $key "secret_key") }}
+      {{- if and (ne $key "access_key") (ne $key "secret_key") (ne $key "sslCert") (ne $key "sslSecretName") }}
       {{ $key }}: {{ $value -}}
       {{ end -}}
 	{{ end }}
@@ -66,5 +66,21 @@ metadata:
 data:
   accessKeyId: {{ .Values.backupDaemon.storage.s3.access_key | b64enc }}
   secretAccessKey: {{ .Values.backupDaemon.storage.s3.secret_key | b64enc }}
+type: Opaque
+{{- end }}
+
+---
+
+{{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
+{{- $sslSecretName := include "clickhouse.backupS3SslSecretName" . }}
+{{- if and (eq (include "clickhouse.isS3Enabled" .) "true") $s3.sslCert (not (lookup "v1" "Secret" .Release.Namespace $sslSecretName)) }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $sslSecretName }}
+  annotations:
+    "helm.sh/resource-policy": keep
+data:
+  ca.crt: {{ $s3.sslCert | quote }}
 type: Opaque
 {{- end }}

@@ -724,6 +724,8 @@ backupDaemon:
 #      disable_ssl: true
 #      acl: private
 #      force_path_style: true
+#      sslCert: ""
+#      sslSecretName: ""
 
 
   ## The resources describes the compute resource requests and limits for single Pod(clickhouse-server).

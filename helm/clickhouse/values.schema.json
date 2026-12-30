@@ -705,6 +705,16 @@
 
                 "force_path_style": {
                   "type": "boolean"
+                },
+
+                "sslCert": {
+                  "type": "string",
+                  "description": "Base64-encoded PEM certificate for S3 SSL verification"
+                },
+
+                "sslSecretName": {
+                  "type": "string",
+                  "description": "Name of an existing secret containing ca.crt key for S3 SSL verification"
                 }
 
               }
