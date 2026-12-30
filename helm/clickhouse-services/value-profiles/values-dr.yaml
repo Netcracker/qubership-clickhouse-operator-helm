@@ -1,0 +1,34 @@
+# Disaster recovery: site manager and replicator alongside the backup orchestrator.
+backupDaemon:
+  install: true
+  storage:
+    remote: s3
+    s3:
+      access_key: example-access-key
+      secret_key: example-secret-key
+      bucket: clickhouse-backups
+      endpoint: https://s3.example.com
+
+disasterRecovery:
+  mode: active
+  oppositeClickhouseHost: clickhouse-cluster.clickhouse-dc-2
+  replicator:
+    backupSchedule: "*/60 * * * *"
+    s3:
+      access_key: example-access-key
+      secret_key: example-secret-key
+      bucket: clickhouse-replication
+      endpoint: https://s3.example.com
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+  siteManager:
+    install: true
+    image: ghcr.io/netcracker/qubership-clickhouse-site-manager:main
+    downloadSchedule: "*/10 * * * *"
+    priorityClassName: high-priority
+    httpAuth:
+      enabled: true
+      smNamespace: site-manager
+      smServiceAccountName: sm-auth-sa

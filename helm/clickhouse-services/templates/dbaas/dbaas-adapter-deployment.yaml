@@ -121,10 +121,7 @@ spec:
 {{- end }}             
 {{- end }}  
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.dbaas.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.dbaas.securityContext.container) | nindent 12 }}
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
           imagePullPolicy: Always
@@ -185,10 +182,7 @@ spec:
               mountPath: /var/run/secrets/clickhouse/dbaas-aggregator-registration-credentials
               readOnly: true
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.dbaas.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.dbaas.securityContext.container) | nindent 12 }}
           livenessProbe:
             httpGet:
               path: /health
@@ -222,13 +216,9 @@ spec:
           imagePullPolicy: Always
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
-      serviceAccountName: {{ .Values.clickhouseOperator.serviceAccountName }}
       serviceAccount: {{ .Values.clickhouseOperator.serviceAccountName }}
       securityContext:
-        {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-        {{- with .Values.dbaas.securityContext.pod }}
-        {{- toYaml . | nindent 8 -}}
-        {{- end }}
+        {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.dbaas.securityContext.pod) | nindent 8 }}
   {{- if .Values.dbaas.chHost }}
     {{ if not (contains "." .Values.dbaas.chHost) }}
       {{- fail "Please, specify FQDN for Clickhouse host, in <svc-name>.<ns-name> format" }}

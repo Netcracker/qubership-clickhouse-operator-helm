@@ -40,7 +40,8 @@ jobs:
             context: ""
     steps:
       - name: Prepare Tag
-        run: echo "TAG_NAME=$(echo ${TAG_NAME} | sed 's@refs/heads/@@;s@/@_@g')" >> $GITHUB_ENV
+        run: |
+          echo "TAG_NAME=$(printf '%s' "$TAG_NAME" | sed 's@refs/heads/@@;s@/@_@g' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - name: Login to Docker Hub
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
         with:

@@ -1,0 +1,11 @@
+# Smallest installation: operator and a single ClickHouse replica, without backups.
+clickhouseCluster:
+  replicasCount: 1
+  shardsCount: 1
+  pvSize: 1Gi
+
+backupDaemon:
+  install: false
+
+pvcAnnotationsCleanup:
+  dockerImage: ghcr.io/netcracker/qubership-clickhouse-pvc-cleanup:main

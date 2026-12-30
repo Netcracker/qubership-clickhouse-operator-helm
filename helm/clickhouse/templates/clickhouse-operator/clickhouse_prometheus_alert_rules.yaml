@@ -3,8 +3,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   labels:
-    {{ include "kubernetes.labels" . | nindent 4 }}
-    app.kubernetes.io/component: monitoring
+    {{- include "clickhouse.overrideYaml" (dict "base" (include "kubernetes.labels" .) "override" (dict "app.kubernetes.io/component" "monitoring")) | nindent 4 }}
     prometheus: clickhouse-service-metric-collector
     role: alert-rules
   name: prometheus-clickhouse-service-rules

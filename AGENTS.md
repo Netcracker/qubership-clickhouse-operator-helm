@@ -111,6 +111,49 @@ helm template test helm/clickhouse-services
 
 Pass: All commands exit 0; no Helm lint errors; review any warnings; templates render successfully.
 
+Each chart also has `value-profiles/values-*.yaml` files. The Helm precheck renders and validates
+every profile, so add or update a profile when a change adds a new rendering path. To run only the
+precheck:
+
+```sh
+docker run --rm \
+  -e HELM_TEMPLATE_EXTRA_ARGS="--api-versions gateway.networking.k8s.io/v1 --api-versions networking.k8s.io/v1 --api-versions dbaas.netcracker.com/v1/PhysicalDatabase" \
+  -v "$(pwd):/workspace:ro" -w /workspace ghcr.io/netcracker/helm-precheck:main
+```
+
+The `dr` scheme of `helm/clickhouse` has no profile: it does not pass CRD schema validation yet.
+
+## Local CI
+
+Before reporting any change as completed, run the local CI pipeline from the repository root:
+
+```sh
+act workflow_dispatch
+```
+
+To build all configured components:
+
+```sh
+act workflow_dispatch --env LOCAL_BUILD_ALL=true
+```
+
+- Pass: the workflow exits with code `0`.
+- Fail: any precheck or build step fails.
+- If local CI cannot run, report the blocker explicitly.
+- Do not report verification as successful if local CI fails or is skipped.
+- Do not publish images during local verification: no `make all`, `make docker-push` or `docker push`.
+
+`act` requires Docker. `.actrc` limits the run to the `build` job in `.github/workflows/build.yaml`
+and the prechecks that job depends on. Without `LOCAL_BUILD_ALL=true`, only components with changes
+relative to `origin/main` are built (all of them if `.github/build-config.cfg` changed). Images are
+built for `linux/amd64`, loaded into the local Docker daemon with the `:local` tag, and not pushed.
+
+To use package mirrors, pass `LOCAL_BUILD_ARGS` with the names of the variables to forward:
+
+```sh
+act workflow_dispatch --env LOCAL_BUILD_ARGS=GOPROXY --env GOPROXY=https://goproxy.example.com
+```
+
 ## Compatibility Rules
 
 All changes MUST preserve backward compatibility unless an explicit breaking change is approved.
@@ -147,7 +190,7 @@ Never run `make all`, `make docker-push`, or push to any registry unless the use
 Helm charts maintain independent chart versions. Docker image tags are managed by the CI/CD build and release workflows.
 
 Automated workflows under `.github/workflows/`:
-- **build.yaml** — Builds Docker images; triggered on releases, pushes to `main`, pull requests, and manual dispatch. Supports `amd64` and `arm64`. Registry: `ghcr.io/netcracker`.
+- **build.yaml** — Runs Helm prechecks, then builds Docker images, using the reusable workflows from `Netcracker/platform-ci-toolkit`; triggered on releases, pushes to `main`, pull requests, and manual dispatch. Supports `amd64` and `arm64`. Registry: `ghcr.io/netcracker`.
 - **run_tests.yaml** — Runs integration tests after build.yaml completes; triggered on PR and push to `main`.
 - **helm-charts-release.yaml** — Manually triggered; releases Helm charts with version input.
 - **license.yaml** — Auto-adds license headers to Go, Shell, Python files on push to `main`; creates PR.
@@ -160,7 +203,11 @@ Automated workflows under `.github/workflows/`:
 - **Private Go modules:** Go services use `GOPRIVATE` for private modules hosted under `github.com/Netcracker`. Preserve the existing configuration when modifying dependencies.
 
 ### Dockerfile Conventions
-- Images use multi-stage builds with an Alpine-based Go builder stage and a minimal Alpine runtime stage. Follow the existing Dockerfile pattern.
+- Go service images use multi-stage builds with an Alpine-based Go builder stage and a minimal runtime stage. Follow the existing Dockerfile pattern.
+- The Go builder stage runs `gofmt`, `go vet`, `go test` and `golangci-lint` before compiling; any failure fails the image build.
+- `integration-tests/Dockerfile` runs `flake8` in a separate stage.
+- `243/`, `258/`, `269/` and `docker-transfer/` only package existing images, scripts or Helm charts. They compile nothing, so they are intentionally single-stage.
+- Mirror build arguments default to public sources: `GOPROXY`, `GOSUMDB`, `GOLANGCI_LINT_IMAGE`, `APK_REPO`, `PIP_INDEX_URL`.
 
 ### TLS Configuration
 - Services running in Kubernetes read CA certificates from `/tls/ca.crt`. Preserve this path and the existing TLS configuration when modifying certificate handling.

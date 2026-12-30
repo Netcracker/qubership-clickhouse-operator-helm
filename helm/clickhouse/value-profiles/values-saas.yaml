@@ -1,0 +1,29 @@
+# Cloud deployment: sizing, storage and monitoring come from the platform, backups go to S3.
+PAAS_PLATFORM: KUBERNETES
+MONITORING_ENABLED: true
+STORAGE_RWO_CLASS: standard
+INFRA_CLICKHOUSE_REPLICAS: 3
+INFRA_CLICKHOUSE_ZK_HOST: zookeeper.zookeeper.svc
+INFRA_CLICKHOUSE_FS_GROUP: 100600
+INFRA_CLICKHOUSE_ADMIN_PASSWORD: example-password
+
+global:
+  cloudIntegrationEnabled: true
+
+clickhouseCluster:
+  pvSize: 50Gi
+  ingressHttp:
+    host: clickhouse.saas.example.com
+
+backupDaemon:
+  install: true
+  storage:
+    remote: s3
+    s3:
+      access_key: example-access-key
+      secret_key: example-secret-key
+      bucket: clickhouse-backups
+      endpoint: https://s3.example.com
+
+pvcAnnotationsCleanup:
+  dockerImage: ghcr.io/netcracker/qubership-clickhouse-pvc-cleanup:main

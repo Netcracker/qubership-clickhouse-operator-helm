@@ -20,10 +20,7 @@ spec:
     spec:
       {{- if .Values.disasterRecovery.siteManager.securityContext }}
       securityContext:
-        {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-        {{- if .Values.disasterRecovery.siteManager.securityContext.pod }}
-        {{ .Values.disasterRecovery.siteManager.securityContext.pod | toYaml | nindent 8 }}
-        {{- end }}
+        {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.disasterRecovery.siteManager.securityContext.pod) | nindent 8 }}
        {{- end }}  
       {{ if .Values.disasterRecovery.siteManager.priorityClassName }}
       priorityClassName: {{ .Values.disasterRecovery.siteManager.priorityClassName }}
@@ -91,10 +88,7 @@ spec:
           imagePullPolicy: Always
           {{- if .Values.disasterRecovery.siteManager.securityContext }}
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- if .Values.disasterRecovery.siteManager.securityContext.container }}
-            {{- .Values.disasterRecovery.siteManager.securityContext.container | toYaml | nindent 12 }}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.disasterRecovery.siteManager.securityContext.container) | nindent 12 }}
             {{- end }}
           volumeMounts:
   {{- if .Values.tls.enabled }}

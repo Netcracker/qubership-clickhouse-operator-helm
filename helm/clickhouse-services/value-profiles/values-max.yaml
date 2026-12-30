@@ -1,0 +1,50 @@
+# All supplementary services with TLS, monitoring, tracing, DBaaS and integration tests.
+MONITORING_ENABLED: true
+INTERNAL_TLS_ENABLED: true
+
+podLabels:
+  app.kubernetes.io/part-of: clickhouse
+
+tls:
+  enabled: true
+  generateCerts:
+    enabled: true
+    duration: 365
+
+tracing:
+  enabled: true
+
+clickhouseCluster:
+  shardsCount: 2
+  serviceMonitor: true
+
+backupDaemon:
+  install: true
+  priorityClassName: high-priority
+  storage:
+    remote: s3
+    s3:
+      access_key: example-access-key
+      secret_key: example-secret-key
+      bucket: clickhouse-backups
+      endpoint: https://s3.example.com
+  orchestrator:
+    storageClassName: local-path
+    backupDaemonApiCredentialsUsername: backup-user
+    backupDaemonApiCredentialsPassword: example-password
+
+dbaas:
+  install: true
+  securityContext:
+    pod:
+      runAsUser: 1000
+      fsGroup: 1000
+    container:
+      readOnlyRootFilesystem: false
+  migrateRoles: true
+  multiUsers: true
+  chHost: clickhouse-cluster.clickhouse
+  priorityClassName: high-priority
+
+integrationTests:
+  install: true

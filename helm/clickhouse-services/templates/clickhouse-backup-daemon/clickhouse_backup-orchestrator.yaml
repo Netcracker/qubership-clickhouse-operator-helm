@@ -163,10 +163,7 @@ spec:
           terminationMessagePolicy: File
           imagePullPolicy: IfNotPresent
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.backupDaemon.orchestrator.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" .Values.backupDaemon.orchestrator.securityContext.container) | nindent 12 }}
       tolerations:
         {{- range $tKey, $t := .Values.backupDaemon.tolerations }}
         - key: {{ $t.key }}
@@ -181,10 +178,7 @@ spec:
       nodeSelector:
 {{ toYaml .Values.backupDaemon.orchestrator.nodeSelector | indent 8 }}
       securityContext:
-         {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-         {{- with .Values.backupDaemon.orchestrator.securityContext.pod }}
-         {{- toYaml . | nindent 8 -}}
-         {{- end }}
+         {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" .Values.backupDaemon.orchestrator.securityContext.pod) | nindent 8 }}
 ---
 
 {{ if ne (lower .Values.backupDaemon.storage.remote) "s3" }}

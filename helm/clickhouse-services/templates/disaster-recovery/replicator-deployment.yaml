@@ -123,10 +123,7 @@ spec:
           terminationMessagePolicy: File
           imagePullPolicy: Always
           securityContext:
-            {{- include "clickhouse.globalContainerSecurityContext" . | nindent 12 }}
-            {{- with .Values.disasterRecovery.replicator.securityContext.container }}
-            {{- toYaml . | nindent 12 -}}
-            {{- end }}
+            {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalContainerSecurityContext" .) "override" (.Values.disasterRecovery.replicator.securityContext | default dict).container) | nindent 12 }}
       tolerations:
         {{- range $tKey, $t := .Values.disasterRecovery.replicator.tolerations }}
         - key: {{ $t.key }}
@@ -164,10 +161,7 @@ spec:
       nodeSelector:
 {{ toYaml .Values.disasterRecovery.replicator.nodeSelector | indent 8 }}
       securityContext:
-        {{- include "clickhouse.globalPodSecurityContext" . | nindent 8 }}
-        {{- with .Values.disasterRecovery.replicator.securityContext.pod }}
-        {{- toYaml . | nindent 8 -}}
-        {{- end }}
+        {{- include "clickhouse.overrideYaml" (dict "base" (include "clickhouse.globalPodSecurityContext" .) "override" (.Values.disasterRecovery.replicator.securityContext | default dict).pod) | nindent 8 }}
 
 ---
 

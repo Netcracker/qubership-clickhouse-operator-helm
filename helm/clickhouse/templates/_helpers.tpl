@@ -237,19 +237,20 @@ seccompProfile:
 {{- end -}}
 
 {{- define "clickhouse.globalPodSecurityContext" -}}
-runAsNonRoot: true
-seccompProfile:
-  type: "RuntimeDefault"
-{{- if .Values.securityContext }}
-{{ toYaml .Values.securityContext }}
-{{- else if not (.Capabilities.APIVersions.Has "apps.openshift.io/v1") }}
-runAsUser: 101
-fsGroup: 101
+{{- $context := dict "runAsNonRoot" true "seccompProfile" (dict "type" "RuntimeDefault") -}}
+{{- if .Values.securityContext -}}
+{{- range $key, $value := .Values.securityContext -}}
+{{- $_ := set $context $key $value -}}
 {{- end -}}
-{{- if and (ne (.Values.INFRA_CLICKHOUSE_FS_GROUP	 | toString) "<nil>") .Values.global.cloudIntegrationEnabled }}
-runAsUser: {{ .Values.INFRA_CLICKHOUSE_FS_GROUP }}
-fsGroup: {{ .Values.INFRA_CLICKHOUSE_FS_GROUP }}
+{{- else if not (.Capabilities.APIVersions.Has "apps.openshift.io/v1") -}}
+{{- $_ := set $context "runAsUser" 101 -}}
+{{- $_ := set $context "fsGroup" 101 -}}
 {{- end -}}
+{{- if and (ne (.Values.INFRA_CLICKHOUSE_FS_GROUP | toString) "<nil>") .Values.global.cloudIntegrationEnabled -}}
+{{- $_ := set $context "runAsUser" (int64 .Values.INFRA_CLICKHOUSE_FS_GROUP) -}}
+{{- $_ := set $context "fsGroup" (int64 .Values.INFRA_CLICKHOUSE_FS_GROUP) -}}
+{{- end -}}
+{{- toYaml $context -}}
 {{- end -}}
 
 {{- define "clickhouse.storageClassName" -}}
@@ -367,4 +368,15 @@ deployment.netcracker.com/ingress-type: "private-network"
     {{- $counter = add $counter 1 }}
     {{- if ne $counter $len }},{{- end }}
   {{- end -}}
+{{- end -}}
+
+{{/*
+Renders the base YAML mapping with the override keys applied on top, so that each key appears once.
+*/}}
+{{- define "clickhouse.overrideYaml" -}}
+{{- $result := .base | fromYaml -}}
+{{- range $key, $value := .override -}}
+{{- $_ := set $result $key $value -}}
+{{- end -}}
+{{- toYaml $result -}}
 {{- end -}}
