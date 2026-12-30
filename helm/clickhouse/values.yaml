@@ -727,7 +727,6 @@ backupDaemon:
 #      sslCert: ""
 #      sslSecretName: ""
 
-
   ## The resources describes the compute resource requests and limits for single Pod(clickhouse-server).
   ## Ref: https://kubernetes.io/docs/user-guide/compute-resources/
   # Type: object

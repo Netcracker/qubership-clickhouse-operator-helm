@@ -707,14 +707,19 @@
                   "type": "boolean"
                 },
 
+                "disable_cert_verification": {
+                  "type": "boolean",
+                  "description": "Disable S3 TLS certificate verification. Mutually exclusive with sslCert/sslSecretName."
+                },
+
                 "sslCert": {
                   "type": "string",
-                  "description": "Base64-encoded PEM certificate for S3 SSL verification"
+                  "description": "Base64-encoded PEM CA certificate for S3 TLS verification. The chart creates the backup-daemon-s3-tls-secret Secret with a ca.crt key."
                 },
 
                 "sslSecretName": {
                   "type": "string",
-                  "description": "Name of an existing secret containing ca.crt key for S3 SSL verification"
+                  "description": "Name of the Secret with a ca.crt key holding the S3 CA certificate. Names the chart-managed Secret when sslCert is set; otherwise the Secret must already exist."
                 }
 
               }

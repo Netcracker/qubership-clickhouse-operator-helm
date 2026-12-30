@@ -250,7 +250,7 @@ Without TLS, nothing listens on these ports. */}}
                 secretName: s3-remote-storage-credentials-ch-backup
                 defaultMode: 256
 {{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
-{{- if or $s3.sslSecretName $s3.sslCert }}
+{{- if eq (include "clickhouse.backupS3SslEnabled" .) "true" }}
             - name: s3-ssl-ca-secret
               secret:
                 secretName: {{ include "clickhouse.backupS3SslSecretName" . }}

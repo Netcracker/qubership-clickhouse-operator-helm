@@ -66,7 +66,6 @@ metadata:
 {{- end -}}
 
 {{/*
-Get S3 SSL CA secret name for clickhouse-backup
 */}}
 {{- define "clickhouse.backupS3SslSecretName" -}}
   {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
@@ -76,12 +75,35 @@ Get S3 SSL CA secret name for clickhouse-backup
     {{- else -}}
       {{- printf "backup-daemon-s3-tls-secret" -}}
     {{- end -}}
+  {{- else if $s3.sslSecretName -}}
+    {{- $s3.sslSecretName -}}
   {{- else -}}
-    {{- if $s3.sslSecretName -}}
-      {{- $s3.sslSecretName -}}
-    {{- else -}}
-      {{- printf "" -}}
-    {{- end -}}
+    {{- printf "" -}}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Returns "true" when a custom S3 CA certificate (from sslCert or sslSecretName) is configured
+*/}}
+{{- define "clickhouse.backupS3SslEnabled" -}}
+  {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
+  {{- if or $s3.sslCert $s3.sslSecretName -}}
+    {{- printf "true" -}}
+  {{- else -}}
+    {{- printf "false" -}}
+  {{- end -}}
+{{- end -}}
+
+{{/*
+Returns "true" when S3 TLS certificate verification is explicitly disabled
+while a custom CA certificate is configured
+*/}}
+{{- define "clickhouse.backupS3SslConflict" -}}
+  {{- $s3 := default dict .Values.backupDaemon.storage.s3 -}}
+  {{- if and (or $s3.sslCert $s3.sslSecretName) (eq (toString $s3.disable_cert_verification) "true") -}}
+    {{- printf "true" -}}
+  {{- else -}}
+    {{- printf "false" -}}
   {{- end -}}
 {{- end -}}
 
@@ -111,7 +133,7 @@ Get S3 SSL CA secret name for clickhouse-backup
     {{- $s3 := default dict .Values.backupDaemon.storage.s3 }}
     - name: ALLOW_EMPTY_BACKUPS
       value: 'true'
-    {{ if or $s3.sslSecretName $s3.sslCert }}
+    {{ if eq (include "clickhouse.backupS3SslEnabled" .) "true" }}
     - name: SSL_CERT_DIR
       value: /etc/ssl/certs:/var/run/secrets/clickhouse/s3-ssl-ca
     {{ end }}
@@ -143,7 +165,7 @@ Get S3 SSL CA secret name for clickhouse-backup
     - name: s3-remote-storage-credentials-ch-backup
       mountPath: /var/run/secrets/clickhouse/s3-remote-storage-credentials-ch-backup
       readOnly: true
-{{- if or $s3.sslSecretName $s3.sslCert }}
+{{- if eq (include "clickhouse.backupS3SslEnabled" .) "true" }}
     - name: s3-ssl-ca-secret
       mountPath: /var/run/secrets/clickhouse/s3-ssl-ca
       readOnly: true
